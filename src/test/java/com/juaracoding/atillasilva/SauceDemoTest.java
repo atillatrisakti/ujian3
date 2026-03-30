@@ -78,6 +78,45 @@ public class SauceDemoTest {
         Assert.assertTrue(addToCartBtn.isDisplayed(), "Add to Cart button is not displayed!");
     }
 
+    @Test(priority = 5)
+    public void testCheckoutProcess() throws InterruptedException {
+        performLogin("standard_user", "secret_sauce");
+        Thread.sleep(1000);
+
+        performCheckout();
+
+        driver.findElement(By.id("first-name")).sendKeys("Atilla");
+        Thread.sleep(500);
+        driver.findElement(By.id("last-name")).sendKeys("Silva");
+        Thread.sleep(500);
+        driver.findElement(By.id("postal-code")).sendKeys("12345");
+        Thread.sleep(500);
+
+        driver.findElement(By.id("continue")).click();
+        Thread.sleep(1000);
+
+        WebElement finishBtn = driver.findElement(By.id("finish"));
+        finishBtn.click();
+
+        WebElement homeBtn = driver.findElement(By.id("back-to-products"));
+        Assert.assertTrue(homeBtn.isDisplayed(), "Back to Products button is not displayed!");
+    }
+
+    @Test(priority = 6)
+    public void testCheckoutWithoutInfo() throws InterruptedException {
+        performLogin("standard_user", "secret_sauce");
+        Thread.sleep(1000);
+
+        performCheckout();
+
+        driver.findElement(By.id("continue")).click();
+        Thread.sleep(1000);
+
+        WebElement errorMsg = driver.findElement(By.cssSelector("h3[data-test='error']"));
+        Assert.assertTrue(errorMsg.isDisplayed(), "Error message is not displayed!");
+        Assert.assertTrue(errorMsg.getText().contains("Error: First Name is required"), "Error message text does not match expected.");
+    }
+
     @AfterMethod
     public void tearDown() {
         if (driver != null) {
@@ -92,5 +131,15 @@ public class SauceDemoTest {
         Thread.sleep(500);
         driver.findElement(By.id("login-button")).click();
         Thread.sleep(2000);
+    }
+
+    private void performCheckout()throws InterruptedException {
+        driver.findElement(By.id("add-to-cart-sauce-labs-backpack")).click();
+        Thread.sleep(500);
+        driver.findElement(By.className("shopping_cart_link")).click();
+        Thread.sleep(1000);
+
+        driver.findElement(By.id("checkout")).click();
+        Thread.sleep(1000);
     }
 }
